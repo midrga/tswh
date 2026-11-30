@@ -1,0 +1,53 @@
+name: url-to-repo
+
+# Pobiera obrazy z dozwolonych adresow (sklep pieczoneiwedzone.pl, images.unsplash.com)
+# i zapisuje je w repo w tmp/<nazwa>/. Uruchamia sie po wgraniu pliku urljobs/<nazwa>.txt
+# z liniami: "<nazwa_pliku> <adres_https>".
+
+on:
+  push:
+    branches: [main]
+    paths: ['urljobs/*.txt']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: url-to-repo
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Pobierz obrazy i zapisz w repo
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'urljobs/*.txt' || true)
+          [ -z "$changed" ] && { echo "brak nowych list"; exit 0; }
+          for job in $changed; do
+            tag=$(basename "$job" .txt)
+            [[ "$tag" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "zla nazwa listy: $tag"; exit 1; }
+            mkdir -p "tmp/$tag"
+            while read -r name url; do
+              [ -z "${name:-}" ] && continue
+              case "$name" in \#*) continue;; esac
+              [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "zla nazwa: $name"; exit 1; }
+              case "$url" in
+                https://pieczoneiwedzone.pl/*|https://images.unsplash.com/*) ;;
+                *) echo "niedozwolony adres: $url"; exit 1;;
+              esac
+              curl -sSL --fail -A "Mozilla/5.0" -o "tmp/$tag/$name" "$url"
+              type=$(file -b --mime-type "tmp/$tag/$name")
+              echo "$name $type $(stat -c %s "tmp/$tag/$name")"
+              case "$type" in image/*) ;; *) echo "nie obraz: $name ($type)"; exit 1;; esac
+            done < "$job"
+          done
+          git config user.name "url-to-repo"
+          git config user.email "actions@users.noreply.github.com"
+          git add tmp
+          git commit -m "Pliki z URL: $(echo $changed | xargs -n1 basename | tr '\n' ' ')"
+          git push
