@@ -137,7 +137,10 @@ body{font-family:RH;color:#1E1A17;-webkit-font-smoothing:antialiased}
 LOGO = '<div class="logo">Pieczone<b>&amp;</b>Wędzone</div>'
 # minimalny tekst: 34 px przy 1080 szer. (~12 px w telefonie)
 
-def offer(fmt, dark, h1, c1, c2):
+# pasek na dole: bez dat i terminów wysyłki (zakaz z 1.12) – tylko fakty sprawdzone na stronie sklepu
+STRIP = "Darmowa dostawa od <i>100 zł</i> · ocena sklepu <i>4,7/5</i>"
+
+def offer(fmt, dark, h1, c1, c2, strip=STRIP):
     # c = (zdjęcie, pozycja tła, skala tła, nazwa, liczba wyrobów, cena, oszczędność)
     S = {"9x16": dict(h1=92, nm=48, sub=36, pr=84, bd=150, strip=40),
          "4x5": dict(h1=92, nm=44, sub=34, pr=74, bd=150, strip=36),
@@ -171,7 +174,7 @@ def offer(fmt, dark, h1, c1, c2):
  {LOGO}
  <div class="h1" style="font-size:{S['h1']}px;margin-top:26px">{h1}</div>
  <div class="cards">{card(c1)}{card(c2)}</div>
- <div class="strip">Zamów do <i>wtorku 15.12</i> · wysyłka w środę</div>
+ <div class="strip"><span>{strip}</span></div>
 </div>"""
 
 def hero(fmt, img, pos, h1, line, quote=False):
@@ -229,6 +232,10 @@ DESIGNS = {
      ("p10140.jpg", "center 60%", "cover", "Zestaw wigilijny", "7 wyrobów na Wigilię", 195, 17),
      ("p10087.png", "70% 75%", "135%", "Świąteczny obiad", "9 wyrobów, tylko podgrzać", 283, 30)),
  "B_stol_prezent": lambda f: offer(f, True, "Na świąteczny stół<br>i pod choinkę",
+     ("p5937.png", "center 70%", "cover", "Stół rodzinny", "6 ulubionych wędlin", 223, 24),
+     ("p10114.png", "center 60%", "cover", "Leśny podarunek", "dziczyzna na prezent", 207, 22)),
+ # 3.12: jasny motyw (jak A), poza tym identyczna z B – test jasny vs ciemny
+ "B_stol_prezent_jasny": lambda f: offer(f, False, "Na świąteczny stół<br>i pod choinkę",
      ("p5937.png", "center 70%", "cover", "Stół rodzinny", "6 ulubionych wędlin", 223, 24),
      ("p10114.png", "center 60%", "cover", "Leśny podarunek", "dziczyzna na prezent", 207, 22)),
  "C_cytat_szynka": lambda f: hero(f, "u_szynka.jpg", {"9x16":"62% 50%","4x5":"55% 50%","1x1":"55% 50%"}[f],
