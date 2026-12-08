@@ -1,6 +1,6 @@
 name: url-to-repo
 
-# Pobiera obrazy z dozwolonych adresow (sklep pieczoneiwedzone.pl, images.unsplash.com)
+# Pobiera obrazy z dozwolonych adresow (sklep pieczoneiwedzone.pl, images.unsplash.com, img.jemiol.com)
 # i zapisuje je w repo w tmp/<nazwa>/. Uruchamia sie po wgraniu pliku urljobs/<nazwa>.txt
 # z liniami: "<nazwa_pliku> <adres_https>".
 
@@ -37,7 +37,7 @@ jobs:
               case "$name" in \#*) continue;; esac
               [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "zla nazwa: $name"; exit 1; }
               case "$url" in
-                https://pieczoneiwedzone.pl/*|https://images.unsplash.com/*) ;;
+                https://pieczoneiwedzone.pl/*|https://images.unsplash.com/*|https://img.jemiol.com/*) ;;
                 *) echo "niedozwolony adres: $url"; exit 1;;
               esac
               curl -sSL --fail -A "Mozilla/5.0" -o "tmp/$tag/$name" "$url"
